@@ -1,11 +1,10 @@
-import { AlertTriangle, Info, XCircle } from 'lucide-react';
 import { useMarketStore } from '../../store/marketStore';
 import { formatDistanceToNow } from 'date-fns';
 
-const SEVERITY_STYLES = {
-  info: { color: '#818cf8', bg: 'rgba(129,140,248,0.08)', icon: Info, border: 'rgba(129,140,248,0.2)' },
-  warning: { color: '#fb923c', bg: 'rgba(251,146,60,0.08)', icon: AlertTriangle, border: 'rgba(251,146,60,0.2)' },
-  critical: { color: '#f87171', bg: 'rgba(248,113,113,0.08)', icon: XCircle, border: 'rgba(248,113,113,0.2)' },
+const SEV = {
+  info: { color: 'rgba(255,255,255,0.5)', bg: 'rgba(255,255,255,0.04)', dot: '#888' },
+  warning: { color: '#ffb700', bg: 'rgba(255,183,0,0.06)', dot: '#ffb700' },
+  critical: { color: '#ff3b3b', bg: 'rgba(255,59,59,0.06)', dot: '#ff3b3b' },
 };
 
 export function AnomalyFeed() {
@@ -13,25 +12,26 @@ export function AnomalyFeed() {
   if (!anomalies.length) return null;
 
   return (
-    <div style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(16px)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16, padding: '16px 20px' }}>
-      <h3 style={{ fontSize: 13, fontWeight: 600, color: '#e6edf3', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}>
-        <AlertTriangle size={14} color="#fb923c" /> AI Anomaly Detection
-      </h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {anomalies.slice(0, 5).map((anomaly, i) => {
-          const style = SEVERITY_STYLES[anomaly.severity as keyof typeof SEVERITY_STYLES] || SEVERITY_STYLES.info;
-          const Icon = style.icon;
+    <div className="gloss-panel">
+      <div className="gloss-header" style={{ justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#ffb700', boxShadow: '0 0 8px #ffb700' }} className="pulse" />
+          <span className="section-label">AI Anomaly Detection</span>
+        </div>
+        <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.3)' }}>{anomalies.length} event{anomalies.length !== 1 ? 's' : ''}</span>
+      </div>
+      <div>
+        {anomalies.slice(0, 4).map((a, i) => {
+          const s = SEV[a.severity as keyof typeof SEV] || SEV.info;
           return (
-            <div key={i} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderRadius: 10, background: style.bg, border: `1px solid ${style.border}` }}>
-              <Icon size={14} color={style.color} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div key={i} style={{ padding: '8px 14px', borderBottom: '1px solid rgba(255,255,255,0.04)', display: 'flex', gap: 10, alignItems: 'flex-start', background: s.bg }}>
+              <div style={{ width: 5, height: 5, borderRadius: '50%', background: s.dot, marginTop: 5, flexShrink: 0, boxShadow: `0 0 6px ${s.dot}` }} />
               <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: style.color, fontFamily: 'monospace' }}>{anomaly.symbol}</span>
-                  <span style={{ fontSize: 10, color: '#484f58', fontFamily: 'monospace' }}>
-                    {formatDistanceToNow(new Date(anomaly.timestamp), { addSuffix: true })}
-                  </span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: s.color }}>{a.symbol}</span>
+                  <span style={{ fontSize: 9, color: 'rgba(255,255,255,0.25)' }}>{formatDistanceToNow(new Date(a.timestamp), { addSuffix: true })}</span>
                 </div>
-                <p style={{ fontSize: 12, color: '#8b949e', margin: 0, lineHeight: 1.5 }}>{anomaly.explanation}</p>
+                <p style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)', lineHeight: 1.5 }}>{a.explanation}</p>
               </div>
             </div>
           );
